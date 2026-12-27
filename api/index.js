@@ -1,4 +1,5 @@
 const express = require('express');
+const path = require('path');
 const app = express();
 
 // Config - hardcoded for security (no exposed secrets)
@@ -8,7 +9,7 @@ const CONFIG = {
   sara_key: 'SwKEe5YbL4_m'
 };
 
-const CATALOGUE = require('./data/catalogue.json');
+const CATALOGUE = require('../data/catalogue.json');
 const DEFAULT_STATE = {
   stage: 'fresh',
   week_of: new Date().toISOString().split('T')[0],
@@ -32,7 +33,7 @@ let FAIL_COUNTER = {};
 
 app.use(express.urlencoded({ extended: true }));
 app.set('view engine', 'ejs');
-app.set('views', __dirname + '/views');
+app.set('views', path.join(__dirname, '../views'));
 
 // Rate limiting
 function checkRateLimit(key) {
