@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Sara - Approved</title>
+  <style>
+    body { font-family: Arial; padding: 40px; text-align: center; }
+    .done { background: #e8f5e9; color: #2e7d32; padding: 20px; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <div class="done">
+    <h2>✓ Approved!</h2>
+    <p>Grocery list is ready. Total: AED <%= items.reduce((sum, item) => sum + (item.price || 0) * item.sara_qty / 100, 0).toFixed(2) %></p>
+  </div>
+</body>
+</html>

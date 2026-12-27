@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Vanessa - Grocery List</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; padding-bottom: 150px; }
+    .container { max-width: 500px; margin: 0 auto; padding: 15px; }
+    h1 { color: #333; margin: 20px 0; font-size: 24px; }
+    .status { background: #e8f5e9; color: #2e7d32; padding: 10px 15px; border-radius: 8px; margin: 15px 0; }
+    .item { background: white; padding: 15px; margin: 10px 0; border-radius: 8px; border: 1px solid #ddd; }
+    .item-name { font-weight: bold; font-size: 16px; }
+    .item-pack { color: #666; font-size: 12px; }
+    input[type="number"] { width: 60px; padding: 6px; border: 1px solid #ddd; border-radius: 4px; }
+    .pin-modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; }
+    .pin-box { background: white; padding: 30px; border-radius: 10px; text-align: center; }
+    .pin-box h2 { margin-bottom: 20px; }
+    .pin-box input { width: 150px; font-size: 18px; letter-spacing: 2px; text-align: center; padding: 10px; }
+    .pin-box button { background: #4CAF50; color: white; padding: 12px 30px; margin-top: 15px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+    .pin-box button:hover { background: #45a049; }
+    .sticky-btn { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); width: 90%; max-width: 460px; padding: 12px; background: #1976d2; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold; }
+    .sticky-btn:hover { background: #1565c0; }
+  </style>
+</head>
+<body>
+  <% if (pin_required) { %>
+    <div class="pin-modal">
+      <div class="pin-box">
+        <h2>🔐 Enter PIN</h2>
+        <form id="pinForm">
+          <input type="password" id="pinInput" placeholder="PIN" required>
+          <br>
+          <button type="submit">Submit</button>
+        </form>
+      </div>
+    </div>
+    <script>
+      document.getElementById('pinForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        fetch(window.location.pathname + '?k=' + new URLSearchParams(window.location.search).get('k'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: 'pin=' + document.getElementById('pinInput').value
+        }).then(r => r.text()).then(text => {
+          if (text.includes('Invalid')) alert('Wrong PIN');
+          else location.reload();
+        });
+      });
+    </script>
+  <% } else { %>
+    <div class="container">
+      <h1>👋 Hi Vanessa</h1>
+      <div class="status">Pick what we need this week 🛒</div>
+      
+      <form id="groceryForm">
+        <% items.forEach((item, i) => { %>
+          <div class="item">
+            <div class="item-name"><%= item.name %></div>
+            <div class="item-pack"><%= item.pack %></div>
+            <input type="number" name="qty[<%= i %>]" placeholder="Qty" min="0" value="<%= item.vanessa_qty || 0 %>">
+          </div>
+        <% }); %>
+      </form>
+      
+      <button class="sticky-btn" onclick="document.getElementById('groceryForm').submit();">✓ Done - Send to Sara</button>
+    </div>
+  <% } %>
+</body>
+</html>
